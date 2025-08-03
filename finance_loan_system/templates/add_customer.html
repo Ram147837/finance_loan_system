@@ -1,0 +1,126 @@
+{% extends 'layout.html' %}
+
+{% block title %}Add Customer - Swaraj Finance{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('view_customers') }}" class="btn btn-dashboard mb-3">
+  <i class="fas fa-arrow-left me-2"></i> Back to Customers
+</a>
+
+<h3 class="mb-4">Add New Customer</h3>
+
+<form method="POST" action="{{ url_for('add_customer') }}" enctype="multipart/form-data">
+
+  <div class="row">
+    <!-- Camera + Snapshot -->
+    <div class="col-md-4">
+      <div class="photo-box">
+        <p>Customer Photo</p>
+        <video id="video1" width="100%" height="200" autoplay></video>
+        <canvas id="canvas1" style="display:none;"></canvas>
+        <div class="mt-2">
+          <button type="button" class="btn btn-success btn-sm" onclick="startCamera(1)">Start</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="takeSnapshot(1)">Take Snapshot</button>
+        </div>
+        <input type="hidden" name="snapshot1" id="snapshotInput1">
+        <div id="snapshotResult1" class="mt-2"></div>
+      </div>
+    </div>
+
+    <!-- Customer Form -->
+    <div class="col-md-8">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label>Full Name *</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label>Phone *</label>
+          <input type="text" name="phone" class="form-control" required pattern="\d{10}" title="10-digit mobile number">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label>Address *</label>
+        <textarea name="address" class="form-control" rows="2" required></textarea>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label>Email</label>
+          <input type="email" name="email" class="form-control">
+        </div>
+        <div class="col-md-6">
+          <label>City</label>
+          <input name="city" class="form-control">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <label>District</label>
+          <input name="district" class="form-control">
+        </div>
+        <div class="col-md-4">
+          <label>State</label>
+          <select name="state" class="form-control">
+            <option>Select</option>
+            <option>Maharashtra</option>
+            <option>Gujarat</option>
+            <option>Karnataka</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label>Pincode</label>
+          <input name="pincode" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="disable_sms" value="yes">
+        <label class="form-check-label">Disable SMS Notifications</label>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Add Customer</button>
+        <button type="reset" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+  let streams = {};
+
+  function startCamera(id) {
+    const video = document.getElementById('video' + id);
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        streams[id] = stream;
+        video.srcObject = stream;
+        video.play();
+      })
+      .catch(err => alert("Camera error: " + err.message));
+  }
+
+  function takeSnapshot(id) {
+    const video = document.getElementById('video' + id);
+    const canvas = document.getElementById('canvas' + id);
+    const snapshotInput = document.getElementById('snapshotInput' + id);
+    const snapshotResult = document.getElementById('snapshotResult' + id);
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    if (streams[id]) {
+      streams[id].getTracks().forEach(track => track.stop());
+    }
+
+    const dataURL = canvas.toDataURL('image/png');
+    snapshotInput.value = dataURL;
+    snapshotResult.innerHTML = '<img src="' + dataURL + '" width="100%">';
+    video.srcObject = null;
+  }
+</script>
+{% endblock %}

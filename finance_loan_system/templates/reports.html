@@ -1,0 +1,52 @@
+{% extends 'layout.html' %}
+
+{% block title %}Reports - Swaraj Finance{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Finance Reports</h3>
+  <form method="GET" class="d-flex align-items-center gap-2">
+    <label for="report_date" class="form-label mb-0">Date:</label>
+    <input type="date" id="report_date" name="report_date" class="form-control" value="{{ selected_date }}">
+    <button type="submit" class="btn btn-primary">Filter</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm p-3">
+      <h5 class="text-primary">Daily Report ({{ selected_date | default(today) }})</h5>
+      <ul class="list-unstyled">
+        <li>Total Loans Given: ₹{{ report.daily_loans }}</li>
+        <li>Total Recovery: ₹{{ report.daily_recovery }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm p-3">
+      <h5 class="text-success">Monthly Report ({{ selected_month }})</h5>
+      <ul class="list-unstyled">
+        <li>Total Loans: ₹{{ report.monthly_loans }}</li>
+        <li>Total Recovery: ₹{{ report.monthly_recovery }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm p-3">
+      <h5 class="text-info">Yearly Report ({{ selected_year }})</h5>
+      <ul class="list-unstyled">
+        <li>Total Loans: ₹{{ report.yearly_loans }}</li>
+        <li>Total Recovery: ₹{{ report.yearly_recovery }}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="text-end">
+  <a href="{{ url_for('export_report_pdf', date=selected_date) }}" class="btn btn-outline-dark">
+    <i class="fas fa-file-pdf me-1"></i> Export PDF
+  </a>
+</div>
+{% endblock %}
